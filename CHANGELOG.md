@@ -1,5 +1,11 @@
 ## [2.2.1](https://github.com/chialab/loock/compare/v2.2.0...v2.2.1) (2021-10-07)
 
+## 4.7.0
+
+### Minor Changes
+
+- e0089cb: Add the `focusOptions` option to the focus manager (and to the behaviors that accept its options), to pass options such as `{ preventScroll: true }` to the `focus()` calls done by the default `focusNode`.
+
 ## 4.6.3
 
 ### Patch Changes
