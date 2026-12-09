@@ -6,6 +6,10 @@ export interface FocusManagerOptions {
      */
     getActiveElement?: () => HTMLElement | null;
     /**
+     * The options passed to `focus()` by the default `focusNode`, e.g. `{ preventScroll: true }`.
+     */
+    focusOptions?: FocusOptions;
+    /**
      * Focus the specified node.
      */
     focusNode?: (node: HTMLElement, options?: FocusOptions) => void;
@@ -130,7 +134,8 @@ export function focusManager(
         (() => node.ownerDocument.activeElement as HTMLElement | null);
     const focusNode =
         options.focusNode ??
-        ((node: HTMLElement, options?: FocusOptions) => node.focus(options));
+        ((node: HTMLElement, focusOptions?: FocusOptions) =>
+            node.focus({ ...options.focusOptions, ...focusOptions }));
     const blurNode = options.blurNode ?? ((node: HTMLElement) => node.blur());
 
     return {
