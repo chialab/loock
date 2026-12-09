@@ -1,0 +1,46 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>focusFirstChildBehavior | Loock</title>
+
+    <style>
+        [data-testid="container"] {
+            width: 200px;
+            overflow: hidden;
+        }
+
+        [data-testid="content"] {
+            display: flex;
+            width: 600px;
+        }
+
+        [data-testid="content"] > * {
+            flex: none;
+            width: 200px;
+        }
+    </style>
+</head>
+
+<body>
+    <div data-testid="container" tabindex="-1">
+        <div data-testid="content">
+            <span></span>
+            <span></span>
+            <button data-testid="button">Button</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { focusFirstChildBehavior } from '/src/index.ts';
+
+        const container = document.querySelector('[data-testid="container"]');
+        const params = new URLSearchParams(location.search);
+        focusFirstChildBehavior(container, {
+            focusOptions: params.has('preventScroll') ? { preventScroll: true } : undefined,
+        }).connect();
+    </script>
+</body>
+
+</html>

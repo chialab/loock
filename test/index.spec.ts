@@ -127,3 +127,27 @@ test('should run lifecycle', async ({ page }) => {
     await page.keyboard.down('Escape');
     expect(await dialog.getAttribute('open')).toBeNull();
 });
+
+test('should scroll the container when focusing the first child', async ({
+    page,
+}) => {
+    await page.goto('/test/fixtures/focusFirstChildBehavior.html');
+    const container = page.locator('[data-testid="container"]');
+    await container.focus();
+
+    expect(await getActiveElement(page)).toBe('button');
+    expect(await container.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+});
+
+test('should not scroll the container with `preventScroll` focus options', async ({
+    page,
+}) => {
+    await page.goto(
+        '/test/fixtures/focusFirstChildBehavior.html?preventScroll'
+    );
+    const container = page.locator('[data-testid="container"]');
+    await container.focus();
+
+    expect(await getActiveElement(page)).toBe('button');
+    expect(await container.evaluate((el) => el.scrollLeft)).toBe(0);
+});
