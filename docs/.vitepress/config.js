@@ -28,6 +28,10 @@ export default defineConfig({
     themeConfig: {
         logo: '/chialab.svg',
 
+        search: {
+            provider: 'local',
+        },
+
         // https://vitepress.dev/reference/default-theme-config
         nav: [
             {
@@ -94,7 +98,7 @@ export default defineConfig({
 
         footer: {
             message: 'Keyboard navigation for Web Apps and Components.',
-            copyright: '© 2026 Chia Lab Srl. MIT license.',
+            copyright: `© ${new Date().getFullYear()} Chia Lab Srl. MIT license.`,
         },
     },
     lastUpdated: true,
