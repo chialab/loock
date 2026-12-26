@@ -1,5 +1,13 @@
 ## [2.2.1](https://github.com/chialab/loock/compare/v2.2.0...v2.2.1) (2021-10-07)
 
+## 4.8.0
+
+### Minor Changes
+
+- 21486a5: `disconnect()` of the focus trap always releases it, at once. Before, it called `beforeExit`, which could keep the trap connected, and `disconnect(true)` was needed to release it. Now `beforeExit` is called only when the user exits the trap, with the Escape key or moving the focus out. If you call `disconnect()` and count on `beforeExit` to run, call it before. The `force` argument is deprecated and it has no effect.
+  
+  If the trap is released while an async `beforeExit` is pending, it is not released again.
+
 ## 4.7.0
 
 ### Minor Changes
