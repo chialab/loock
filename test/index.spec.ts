@@ -151,3 +151,85 @@ test('should not scroll the container with `preventScroll` focus options', async
     expect(await getActiveElement(page)).toBe('button');
     expect(await container.evaluate((el) => el.scrollLeft)).toBe(0);
 });
+
+test('should always release the trap on disconnect', async ({ page }) => {
+    await page.goto('/test/fixtures/focusTrapBehavior.html');
+
+    const result = await page.evaluate(async () => {
+        const { focusTrapBehavior } = await import('/src/index.ts');
+        const button = document.createElement('button');
+        const container = document.createElement('div');
+        const input = document.createElement('input');
+        container.append(input);
+        document.body.append(button, container);
+        button.focus();
+
+        let calls = 0;
+        const trap = focusTrapBehavior(container, {
+            beforeExit: () => {
+                calls++;
+                return false;
+            },
+        });
+        trap.connect();
+        const trapped = document.activeElement === input;
+        input.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+        );
+        await new Promise((resolve) => setTimeout(resolve));
+        const kept = trap.connected;
+        trap.disconnect();
+        return {
+            trapped,
+            kept,
+            connected: trap.connected,
+            restored: document.activeElement === button,
+            calls,
+        };
+    });
+
+    expect(result).toEqual({
+        trapped: true,
+        kept: true,
+        connected: false,
+        restored: true,
+        calls: 1,
+    });
+});
+
+test('should not release a trap connected again while an exit is pending', async ({
+    page,
+}) => {
+    await page.goto('/test/fixtures/focusTrapBehavior.html');
+
+    const result = await page.evaluate(async () => {
+        const { focusTrapBehavior } = await import('/src/index.ts');
+        const container = document.createElement('div');
+        const input = document.createElement('input');
+        container.append(input);
+        document.body.append(container);
+
+        let resolveExit = () => {};
+        let exits = 0;
+        const trap = focusTrapBehavior(container, {
+            beforeExit: () =>
+                new Promise((resolve) => {
+                    resolveExit = () => resolve(true);
+                }),
+            onExit: () => {
+                exits++;
+            },
+        });
+        trap.connect();
+        input.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+        );
+        trap.disconnect();
+        trap.connect();
+        resolveExit();
+        await new Promise((resolve) => setTimeout(resolve));
+        return { connected: trap.connected, exits };
+    });
+
+    expect(result).toEqual({ connected: true, exits: 1 });
+});

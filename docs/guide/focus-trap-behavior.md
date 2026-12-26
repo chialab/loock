@@ -66,9 +66,9 @@ The return value is awaited before the context is exited.
 
 ### `beforeExit`
 
-A callback that is called before the context is exiting.  
+A callback that is called before the user exits the context, with the `ESC` key or moving the focus out of it.  
 The return value is awaited. If the return value is `false`, the context is not exited.  
-It can be used to block the context exit when the `ESC` key is pressed.
+It is not called by `disconnect()`, which always releases the trap.
 
 ## Methods
 
@@ -78,4 +78,4 @@ Enable the focus trap.
 
 ### `disconnect()`
 
-Disable the focus trap.
+Disable the focus trap. The trap is released at once, without calling `beforeExit`: the listeners are removed and the focus is restored before the method returns. The returned promise resolves after `onExit`.

@@ -61,7 +61,8 @@ export interface FocusTrapOptions extends FocusManagerOptions {
      */
     onExit?: () => void | Promise<void>;
     /**
-     * A function that is called before the focus context is exited.
+     * A function that is called before the user exits the focus context, with the Escape key or moving the focus out.
+     * Return `false` to keep the context. It is not called by `disconnect()`.
      */
     beforeExit?: () => boolean | undefined | Promise<boolean | undefined>;
     /**
@@ -77,6 +78,10 @@ export interface FocusTrapOptions extends FocusManagerOptions {
 export interface FocusTrapBehavior {
     readonly connected: boolean;
     connect: () => Promise<void>;
+    /**
+     * Release the focus trap, at once and without calling `beforeExit`.
+     * @param force Deprecated: the trap is always released.
+     */
     disconnect: (force?: boolean) => Promise<void>;
     startHelper: HTMLElement | null;
     endHelper: HTMLElement | null;
@@ -95,6 +100,11 @@ export function focusTrapBehavior(
      * Whether the focus context is active.
      */
     let connected = false;
+
+    /**
+     * The number of times the focus context has been entered.
+     */
+    let session = 0;
 
     /**
      * The tabindex of the root node.
@@ -143,6 +153,7 @@ export function focusTrapBehavior(
         }
 
         connected = true;
+        session++;
 
         const {
             trapImpl = {},
@@ -243,26 +254,35 @@ export function focusTrapBehavior(
     };
 
     /**
-     * Leave the focus context.
-     * @param force Whether to force exit.
+     * Leave the focus context when the user asks for it, unless `beforeExit` prevents it.
      */
-    const disconnect: (force?: boolean) => Promise<void> = async (
-        force = false
-    ) => {
+    const requestExit = async () => {
+        const { beforeExit } = options;
+        if (beforeExit) {
+            const currentSession = session;
+            if ((await beforeExit()) === false || session !== currentSession) {
+                return;
+            }
+        }
+        await disconnect();
+    };
+
+    /**
+     * Leave the focus context.
+     */
+    const disconnect: () => Promise<void> = async () => {
         if (!connected) {
             return;
         }
 
-        const { restore = true, beforeExit, onExit } = options;
-        if (!force && beforeExit && (await beforeExit()) === false) {
-            return;
-        }
+        const { restore = true, onExit } = options;
 
         connected = false;
 
         restoreAttribute(node, 'tabindex', tabIndex);
         node.removeEventListener('focusin', handleFocusIn, true);
         node.removeEventListener('focusout', handleFocusOut, true);
+        node.removeEventListener('blur', handleFocusOut, true);
         node.removeEventListener('keydown', handleKeyDown, true);
 
         if (restoreTreeState) {
@@ -310,7 +330,7 @@ export function focusTrapBehavior(
         if (exitOnFocusOut) {
             restoreFocusNode = null;
             currentNode = null;
-            disconnect();
+            requestExit();
         } else if (currentNode) {
             manager.focusNode(currentNode);
         } else {
@@ -330,7 +350,7 @@ export function focusTrapBehavior(
             case 'Esc':
             case 'Escape':
                 event.preventDefault();
-                disconnect();
+                requestExit();
                 break;
             case 'Tab': {
                 const focusable = manager.findFocusable();
