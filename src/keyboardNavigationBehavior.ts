@@ -1,4 +1,5 @@
 import { type FocusManagerOptions, focusManager } from './focusManager';
+import { getLogicalKey } from './getLogicalKey';
 
 /**
  * The options for keyboard navigation.
@@ -41,6 +42,8 @@ export interface KeyboardNavigationBehavior {
 
 /**
  * Navigate focusable elements with keyboard.
+ * The horizontal arrows follow the direction of the text of the element: in a right to left list the next element
+ * is on the left, so the left arrow moves to it. The keys of the options are the ones of a left to right list.
  * @param node The target element.
  * @param options Behavior options.
  * @returns The behavior controller.
@@ -83,12 +86,13 @@ export function keyboardNavigationBehavior(
             lastKeys = ['End'],
             continuous = false,
         } = options;
+        const key = getLogicalKey(event.key, node);
         const elements = manager.findFocusable();
         let index = current ? elements.indexOf(current) : -1;
         if (index === -1) {
             index = elements.findIndex((el) => el.contains(current));
         }
-        if (prevKeys.includes(event.key)) {
+        if (prevKeys.includes(key)) {
             // select previous list item
             event.preventDefault();
             if (index === -1) {
@@ -103,7 +107,7 @@ export function keyboardNavigationBehavior(
             }
             return;
         }
-        if (nextKeys.includes(event.key)) {
+        if (nextKeys.includes(key)) {
             // select next list item
             event.preventDefault();
             if (index === -1) {

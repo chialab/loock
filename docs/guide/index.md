@@ -37,6 +37,8 @@ Loock provides a set of utilities and behaviors to manage focus and keyboard nav
 - [`focusEnterBehavior`](./focus-enter-behavior): handle focus entering or exiting a context
 - [`focusFirstChildBehavior`](./focus-first-child-behavior): focus the first element when entering a context
 - [`keyboardNavigationBehavior`](./keyboard-navigation-behavior): navigate inside a context using keyboard arrows
+- [`focusRestoreBehavior`](./focus-restore-behavior): move the focus out of an element that is going away
+- [focus helpers](./focus-helpers): read and move the focus, also through shadow roots
 
 In the example below, we create a focus trap for a dialog element.
 
