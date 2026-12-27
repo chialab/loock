@@ -1,0 +1,39 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Focus helpers | Loock</title>
+</head>
+
+<body data-testid="body">
+    <button data-testid="trigger">Trigger</button>
+    <input data-testid="field" aria-label="Field" />
+    <div data-testid="container" tabindex="-1">
+        <button data-testid="first">First</button>
+        <button data-testid="second">Second</button>
+        <button data-testid="third">Third</button>
+        <input data-testid="input" aria-label="Input" />
+    </div>
+    <div data-testid="items">
+        <div data-testid="a" tabindex="-1"><button data-testid="a-button">A</button></div>
+        <button data-testid="unrelated">Unrelated</button>
+        <div data-testid="b" tabindex="-1"><button data-testid="b-button">B</button></div>
+        <div data-testid="c" tabindex="-1"><button data-testid="c-button">C</button></div>
+    </div>
+    <div data-testid="host"></div>
+
+    <script type="module">
+        import * as loock from '/src/index.ts';
+
+        const host = document.querySelector('[data-testid="host"]');
+        host.attachShadow({ mode: 'open' }).innerHTML = '<button data-testid="inner">Inner</button>';
+
+        window.loock = loock;
+        window.get = (id) =>
+            document.querySelector(`[data-testid="${id}"]`) ?? host.shadowRoot.querySelector(`[data-testid="${id}"]`);
+        window.active = () => loock.getFocusedElement(document)?.getAttribute('data-testid');
+    </script>
+</body>
+
+</html>

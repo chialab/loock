@@ -1,8 +1,13 @@
 export * from './constants';
+export * from './dom';
 export * from './focusEnterBehavior';
 export * from './focusFirstChildBehavior';
+export * from './focusInside';
 export * from './focusManager';
+export * from './focusRestoreBehavior';
 export * from './focusTrapBehavior';
+export * from './getLogicalKey';
 export { inertTree } from './helpers';
+export * from './isFocusVisible';
 export * from './keyboardNavigationBehavior';
 export * from './typeAheadBehavior';

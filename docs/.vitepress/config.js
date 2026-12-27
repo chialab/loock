@@ -85,6 +85,14 @@ export default defineConfig({
                         text: 'keyboardNavigationBehavior',
                         link: '/guide/keyboard-navigation-behavior',
                     },
+                    {
+                        text: 'focusRestoreBehavior',
+                        link: '/guide/focus-restore-behavior',
+                    },
+                    {
+                        text: 'Focus helpers',
+                        link: '/guide/focus-helpers',
+                    },
                 ],
             },
         ],

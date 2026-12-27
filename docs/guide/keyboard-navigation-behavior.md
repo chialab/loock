@@ -13,6 +13,22 @@ keyboardNavigationBehavior(list, {
 }).connect();
 ```
 
+## Right to left
+
+The horizontal arrows follow the direction of the text of the context: when it is `rtl` the next element is on the left, so `ArrowLeft` moves to the next element and `ArrowRight` to the previous one. Always write `prevKeys` and `nextKeys` for a left to right context: do not swap them.
+
+To do the same in your own listeners, use `getLogicalKey`, which gives the opposite horizontal arrow when the text of an element is right to left, and any other key as it is:
+
+```ts
+import { getLogicalKey } from '@chialab/loock';
+
+slider.addEventListener('keydown', (event) => {
+    if (getLogicalKey(event.key, slider) === 'ArrowRight') {
+        // move towards the end of the line
+    }
+});
+```
+
 ## Options
 
 The `keyboardNavigationBehavior` inherits all the options from [`focusManager`](./focus-manager) in order to detect the focusable elements inside the context and adds the following configuration options:
