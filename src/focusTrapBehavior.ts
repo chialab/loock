@@ -1,5 +1,7 @@
+import { hasFocus } from './dom';
 import { type FocusManagerOptions, focusManager } from './focusManager';
 import { inertTree, restoreAttribute } from './helpers';
+import { hasFocusVisible } from './isFocusVisible';
 
 /**
  * Create a focus trap helper span.
@@ -339,6 +341,25 @@ export function focusTrapBehavior(
     };
 
     /**
+     * Move the focus with Tab to the first or to the last element.
+     * If it is the only one, it already has the focus: show the focus ring on it.
+     * @param backwards Whether Shift is pressed.
+     */
+    const wrapFocus = (backwards: boolean) => {
+        const focusable = manager.findFocusable();
+        const target = focusable[backwards ? focusable.length - 1 : 0];
+        if (target && hasFocus(target) && !hasFocusVisible(target)) {
+            // browsers ignore `focusVisible` on the element that has the focus
+            target.blur();
+            target.focus({ ...options.focusOptions, focusVisible: true });
+        } else if (backwards) {
+            manager.focusLast();
+        } else {
+            manager.focusFirst();
+        }
+    };
+
+    /**
      * Handle keydown events.
      * @param event The keydown event.
      */
@@ -357,30 +378,22 @@ export function focusTrapBehavior(
                 if (currentNode) {
                     if (currentNode === node) {
                         event.preventDefault();
-                        if (event.shiftKey) {
-                            manager.focusLast();
-                        } else {
-                            manager.focusFirst();
-                        }
+                        wrapFocus(event.shiftKey);
                     } else {
                         const io = focusable.indexOf(currentNode);
                         if (io === -1) {
                             event.preventDefault();
 
-                            if (event.shiftKey) {
-                                manager.focusLast();
-                            } else {
-                                manager.focusFirst();
-                            }
+                            wrapFocus(event.shiftKey);
                         } else if (event.shiftKey && io === 0) {
                             event.preventDefault();
-                            manager.focusLast();
+                            wrapFocus(true);
                         } else if (
                             !event.shiftKey &&
                             io === focusable.length - 1
                         ) {
                             event.preventDefault();
-                            manager.focusFirst();
+                            wrapFocus(false);
                         }
                     }
                 }

@@ -103,7 +103,7 @@ export function focusRestoreBehavior(
         );
     };
 
-    const hasFocus = () => {
+    const containsFocus = () => {
         const activeElement = activeElementFor(element);
         return activeElement === element || element.contains(activeElement);
     };
@@ -139,7 +139,7 @@ export function focusRestoreBehavior(
         restore() {
             const previousFocus = state.previousFocus;
             state.previousFocus = null;
-            if (!hasFocus() && !isFocusLost()) {
+            if (!containsFocus() && !isFocusLost()) {
                 return false;
             }
 

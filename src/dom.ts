@@ -12,6 +12,16 @@ export function getFocusedElement(document: Document): Element | null {
 }
 
 /**
+ * Check if an element is the focused one, also inside of a shadow root.
+ * The focus on a descendant does not count, also when it is in the shadow root of the element.
+ * @param element The element to check.
+ * @returns True if the element has the focus, false also when there is no element.
+ */
+export function hasFocus(element: Element | null | undefined): boolean {
+    return !!element && getFocusedElement(element.ownerDocument) === element;
+}
+
+/**
  * Check if a node is inside an element, also through shadow roots.
  * @param element The element.
  * @param node The node.

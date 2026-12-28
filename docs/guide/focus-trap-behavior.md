@@ -24,6 +24,8 @@ dialog.addEventListener('open', () => {
 Intercepts keyboard navigation and forces the focus to stay inside the context node.  
 When the focus tries to leave the context, it is redirected to the first or last focusable element inside the context, depending on the navigation direction.
 
+If the context has a single focusable element, `Tab` keeps the focus on it and shows the focus ring, also when the context was opened with the mouse.
+
 ## Options
 
 The `trapBehavior` inherits all the options from [`focusManager`](./focus-manager) and adds the following:

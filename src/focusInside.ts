@@ -1,4 +1,5 @@
 import { containsNode, getFocusedElement } from './dom';
+import { hasFocusVisible } from './isFocusVisible';
 
 /**
  * The inputs where the user does not type.
@@ -52,7 +53,7 @@ export function focusInside(
         container.contains(element) && (element === container || !isInside);
     if (entering && !isTextField(element) && !isTextField(focused)) {
         element.focus({
-            focusVisible: !!focused?.matches(':focus-visible'),
+            focusVisible: hasFocusVisible(focused),
             ...options,
         });
     } else {

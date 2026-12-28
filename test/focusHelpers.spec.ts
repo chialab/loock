@@ -82,6 +82,65 @@ test('getLogicalKey should swap only the horizontal arrows of right to left elem
     });
 });
 
+test('hasFocus should check the focused element, also in a shadow root', async ({
+    page,
+}) => {
+    const result = await page.evaluate(() => {
+        const { hasFocus } = window.loock;
+        const first = window.get('first');
+        const inner = window.get('inner');
+        const blurred = hasFocus(first);
+        first.focus();
+        const focused = hasFocus(first);
+        const container = hasFocus(window.get('container'));
+        inner.focus();
+        return {
+            blurred,
+            focused,
+            container,
+            inner: hasFocus(inner),
+            host: hasFocus(window.get('host')),
+            missing: hasFocus(null),
+        };
+    });
+    expect(result).toEqual({
+        blurred: false,
+        focused: true,
+        container: false,
+        inner: true,
+        host: false,
+        missing: false,
+    });
+});
+
+test('hasFocusVisible should check the focus ring of an element', async ({
+    page,
+}) => {
+    const result = await page.evaluate(() => {
+        const { hasFocusVisible } = window.loock;
+        const first = window.get('first');
+        const blurred = hasFocusVisible(first);
+        first.focus({ focusVisible: false });
+        const hidden = hasFocusVisible(first);
+        first.blur();
+        first.focus({ focusVisible: true });
+        return {
+            blurred,
+            hidden,
+            visible: hasFocusVisible(first),
+            other: hasFocusVisible(window.get('second')),
+            missing: hasFocusVisible(null),
+        };
+    });
+    expect(result).toEqual({
+        blurred: false,
+        hidden: false,
+        visible: true,
+        other: false,
+        missing: false,
+    });
+});
+
 test('should read the tree and the focus through shadow roots', async ({
     page,
 }) => {
@@ -220,6 +279,64 @@ test.describe('focusInside', () => {
             ['second', {}],
             ['trigger', {}],
         ]);
+    });
+});
+
+test('focusTrapBehavior should not show the ring when it is released', async ({
+    page,
+}) => {
+    await page.evaluate(async () => {
+        const first = window.get('first');
+        first.focus({ focusVisible: false });
+        const trap = window.loock.focusTrapBehavior(window.get('container'), {
+            elements: [first],
+        });
+        await trap.connect();
+        await trap.disconnect();
+    });
+    expect(await getActive(page)).toBe('first');
+    expect(
+        await page.evaluate(() => window.get('first').matches(':focus-visible'))
+    ).toBe(false);
+});
+
+test.describe('focusTrapBehavior with a single element', () => {
+    const isRingVisible = (page: Page) =>
+        page.evaluate(() => window.get('first').matches(':focus-visible'));
+
+    test.beforeEach(async ({ page }) => {
+        await page.evaluate(async () => {
+            const first = window.get('first');
+            first.focus({ focusVisible: false });
+            await window.loock
+                .focusTrapBehavior(window.get('container'), {
+                    elements: [first],
+                })
+                .connect();
+        });
+    });
+
+    for (const key of ['Tab', 'Shift+Tab']) {
+        test(`should show the ring with ${key}`, async ({ page }) => {
+            expect(await isRingVisible(page)).toBe(false);
+            await page.keyboard.press(key);
+            expect(await getActive(page)).toBe('first');
+            expect(await isRingVisible(page)).toBe(true);
+        });
+    }
+
+    test('should not move the focus again when the ring is visible', async ({
+        page,
+    }) => {
+        await page.keyboard.press('Tab');
+        await page.evaluate(() => {
+            window.get('first').addEventListener('blur', () => {
+                document.title = 'blurred';
+            });
+        });
+        await page.keyboard.press('Tab');
+        expect(await getActive(page)).toBe('first');
+        expect(await page.title()).not.toBe('blurred');
     });
 });
 
