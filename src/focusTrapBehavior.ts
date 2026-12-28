@@ -1,6 +1,7 @@
 import { getFocusedElement } from './dom';
 import { type FocusManagerOptions, focusManager } from './focusManager';
 import { inertTree, restoreAttribute } from './helpers';
+import { hasFocusVisible } from './isFocusVisible';
 
 /**
  * Create a focus trap helper span.
@@ -350,7 +351,7 @@ export function focusTrapBehavior(
         if (
             target &&
             getFocusedElement(node.ownerDocument) === target &&
-            !target.matches(':focus-visible')
+            !hasFocusVisible(target)
         ) {
             // browsers ignore `focusVisible` on the element that has the focus
             target.blur();
