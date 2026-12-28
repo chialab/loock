@@ -32,6 +32,10 @@ Check if the focused element of a document shows the focus ring, e.g. because th
 
 Check if a given element has the focus and shows the focus ring. It is `false` also when the element is `null` or `undefined`.
 
+## `hasFocus(element)`
+
+Check if a given element is the focused one, also inside of a shadow root. The focus on a descendant does not count. It is `false` also when the element is `null` or `undefined`.
+
 ## `getFocusedElement(document)`
 
 Get the focused element of a document, also inside of the shadow roots. `document.activeElement` stops at their host.

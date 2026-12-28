@@ -82,6 +82,37 @@ test('getLogicalKey should swap only the horizontal arrows of right to left elem
     });
 });
 
+test('hasFocus should check the focused element, also in a shadow root', async ({
+    page,
+}) => {
+    const result = await page.evaluate(() => {
+        const { hasFocus } = window.loock;
+        const first = window.get('first');
+        const inner = window.get('inner');
+        const blurred = hasFocus(first);
+        first.focus();
+        const focused = hasFocus(first);
+        const container = hasFocus(window.get('container'));
+        inner.focus();
+        return {
+            blurred,
+            focused,
+            container,
+            inner: hasFocus(inner),
+            host: hasFocus(window.get('host')),
+            missing: hasFocus(null),
+        };
+    });
+    expect(result).toEqual({
+        blurred: false,
+        focused: true,
+        container: false,
+        inner: true,
+        host: false,
+        missing: false,
+    });
+});
+
 test('hasFocusVisible should check the focus ring of an element', async ({
     page,
 }) => {

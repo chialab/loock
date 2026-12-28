@@ -1,4 +1,4 @@
-import { getFocusedElement } from './dom';
+import { hasFocus } from './dom';
 import { type FocusManagerOptions, focusManager } from './focusManager';
 import { inertTree, restoreAttribute } from './helpers';
 import { hasFocusVisible } from './isFocusVisible';
@@ -348,11 +348,7 @@ export function focusTrapBehavior(
     const wrapFocus = (backwards: boolean) => {
         const focusable = manager.findFocusable();
         const target = focusable[backwards ? focusable.length - 1 : 0];
-        if (
-            target &&
-            getFocusedElement(node.ownerDocument) === target &&
-            !hasFocusVisible(target)
-        ) {
+        if (target && hasFocus(target) && !hasFocusVisible(target)) {
             // browsers ignore `focusVisible` on the element that has the focus
             target.blur();
             target.focus({ ...options.focusOptions, focusVisible: true });
