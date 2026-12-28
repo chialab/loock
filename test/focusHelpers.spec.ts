@@ -3,7 +3,6 @@ import { expect, type Page, test } from '@playwright/test';
 declare global {
     interface Window {
         loock: typeof import('../src/index');
-        trap: import('../src/index').FocusTrapBehavior;
         get(id: string): HTMLElement;
         active(): string | null | undefined;
     }
@@ -224,6 +223,24 @@ test.describe('focusInside', () => {
     });
 });
 
+test('focusTrapBehavior should not show the ring when it is released', async ({
+    page,
+}) => {
+    await page.evaluate(async () => {
+        const first = window.get('first');
+        first.focus({ focusVisible: false });
+        const trap = window.loock.focusTrapBehavior(window.get('container'), {
+            elements: [first],
+        });
+        await trap.connect();
+        await trap.disconnect();
+    });
+    expect(await getActive(page)).toBe('first');
+    expect(
+        await page.evaluate(() => window.get('first').matches(':focus-visible'))
+    ).toBe(false);
+});
+
 test.describe('focusTrapBehavior with a single element', () => {
     const isRingVisible = (page: Page) =>
         page.evaluate(() => window.get('first').matches(':focus-visible'));
@@ -232,11 +249,11 @@ test.describe('focusTrapBehavior with a single element', () => {
         await page.evaluate(async () => {
             const first = window.get('first');
             first.focus({ focusVisible: false });
-            window.trap = window.loock.focusTrapBehavior(
-                window.get('container'),
-                { elements: [first] }
-            );
-            await window.trap.connect();
+            await window.loock
+                .focusTrapBehavior(window.get('container'), {
+                    elements: [first],
+                })
+                .connect();
         });
     });
 
@@ -261,12 +278,6 @@ test.describe('focusTrapBehavior with a single element', () => {
         await page.keyboard.press('Tab');
         expect(await getActive(page)).toBe('first');
         expect(await page.title()).not.toBe('blurred');
-    });
-
-    test('should not show the ring when it is released', async ({ page }) => {
-        await page.evaluate(() => window.trap.disconnect());
-        expect(await getActive(page)).toBe('first');
-        expect(await isRingVisible(page)).toBe(false);
     });
 });
 
