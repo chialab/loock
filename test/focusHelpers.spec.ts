@@ -3,6 +3,7 @@ import { expect, type Page, test } from '@playwright/test';
 declare global {
     interface Window {
         loock: typeof import('../src/index');
+        trap: import('../src/index').FocusTrapBehavior;
         get(id: string): HTMLElement;
         active(): string | null | undefined;
     }
@@ -220,6 +221,52 @@ test.describe('focusInside', () => {
             ['second', {}],
             ['trigger', {}],
         ]);
+    });
+});
+
+test.describe('focusTrapBehavior with a single element', () => {
+    const isRingVisible = (page: Page) =>
+        page.evaluate(() => window.get('first').matches(':focus-visible'));
+
+    test.beforeEach(async ({ page }) => {
+        await page.evaluate(async () => {
+            const first = window.get('first');
+            first.focus({ focusVisible: false });
+            window.trap = window.loock.focusTrapBehavior(
+                window.get('container'),
+                { elements: [first] }
+            );
+            await window.trap.connect();
+        });
+    });
+
+    for (const key of ['Tab', 'Shift+Tab']) {
+        test(`should show the ring with ${key}`, async ({ page }) => {
+            expect(await isRingVisible(page)).toBe(false);
+            await page.keyboard.press(key);
+            expect(await getActive(page)).toBe('first');
+            expect(await isRingVisible(page)).toBe(true);
+        });
+    }
+
+    test('should not move the focus again when the ring is visible', async ({
+        page,
+    }) => {
+        await page.keyboard.press('Tab');
+        await page.evaluate(() => {
+            window.get('first').addEventListener('blur', () => {
+                document.title = 'blurred';
+            });
+        });
+        await page.keyboard.press('Tab');
+        expect(await getActive(page)).toBe('first');
+        expect(await page.title()).not.toBe('blurred');
+    });
+
+    test('should not show the ring when it is released', async ({ page }) => {
+        await page.evaluate(() => window.trap.disconnect());
+        expect(await getActive(page)).toBe('first');
+        expect(await isRingVisible(page)).toBe(false);
     });
 });
 
