@@ -113,6 +113,41 @@ test('hasFocus should check the focused element, also in a shadow root', async (
     });
 });
 
+test('hasFocusWithin should check the focus on an element or inside it', async ({
+    page,
+}) => {
+    const result = await page.evaluate(() => {
+        const { hasFocusWithin } = window.loock;
+        const first = window.get('first');
+        const container = window.get('container');
+        const host = window.get('host');
+        const blurred = hasFocusWithin(container);
+        first.focus();
+        const focused = hasFocusWithin(first);
+        const parent = hasFocusWithin(container);
+        const other = hasFocusWithin(host);
+        window.get('inner').focus();
+        return {
+            blurred,
+            focused,
+            parent,
+            other,
+            host: hasFocusWithin(host),
+            previous: hasFocusWithin(first),
+            missing: hasFocusWithin(null),
+        };
+    });
+    expect(result).toEqual({
+        blurred: false,
+        focused: true,
+        parent: true,
+        other: false,
+        host: true,
+        previous: false,
+        missing: false,
+    });
+});
+
 test('hasFocusVisible should check the focus ring of an element', async ({
     page,
 }) => {

@@ -22,6 +22,16 @@ export function hasFocus(element: Element | null | undefined): boolean {
 }
 
 /**
+ * Check if the focus is on an element or inside it (`:focus-within`), also through shadow roots.
+ * To check only the element, use `hasFocus`.
+ * @param element The element to check.
+ * @returns True if the element contains the focus, false also when there is no element.
+ */
+export function hasFocusWithin(element: Element | null | undefined): boolean {
+    return !!element?.matches(':focus-within');
+}
+
+/**
  * Check if a node is inside an element, also through shadow roots.
  * @param element The element.
  * @param node The node.
