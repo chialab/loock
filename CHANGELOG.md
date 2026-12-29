@@ -1,5 +1,11 @@
 ## [2.2.1](https://github.com/chialab/loock/compare/v2.2.0...v2.2.1) (2021-10-07)
 
+## 4.11.0
+
+### Minor Changes
+
+- a9f28f1: New export: `hasFocusWithin` checks if the focus is on a given element or inside it, also through shadow roots.
+
 ## 4.10.0
 
 ### Minor Changes
